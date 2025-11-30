@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finalizar Pedido | Cia. do Açaí</title>
+    <style>
+        /* Definindo as cores roxas do Açaí (Copias do carrinho.html para consistência) */
+        :root {
+            --acai-roxo-dark: #673ab7; /* Roxo escuro */
+            --acai-roxo-medium: #7c4dff; /* Roxo médio */
+            --acai-roxo-light: #e1bee7; /* Lilás claro */
+            --acai-pink-highlight: #d81b60; /* Destaque pink */
+            --acai-verde-confirm: #43a047; /* Verde da polpa (mantido) */
+            --acai-vermelho-remover: #ef5350; /* Vermelho de remover (mantido) */
+            --acai-fundo-degrade-start: #f3e5f5; /* Fundo lilás muito claro */
+            --acai-fundo-degrade-end: #e1bee7; /* Fundo lilás claro */
+            --acai-borda-escura: #9c27b0; /* Borda principal */
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            /* Novo Degradê de Açaí/Roxo */
+            background: linear-gradient(135deg, var(--acai-fundo-degrade-start) 0%, var(--acai-roxo-light) 100%);
+            color: #1a237e; 
+        }
+        .container { 
+            max-width: 600px; /* Um pouco menor que o carrinho */
+            margin: 0 auto; 
+            background-color: white; 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); 
+            /* Nova Borda Roxo */
+            border: 5px solid var(--acai-borda-escura);
+        }
+        h1 { 
+            color: var(--acai-roxo-dark); 
+            text-align: center; 
+            border-bottom: 3px solid var(--acai-roxo-medium); 
+            padding-bottom: 10px; 
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: var(--acai-pink-highlight);
+            border-bottom: 1px dashed var(--acai-roxo-light);
+            padding-bottom: 5px;
+            margin-top: 25px;
+        }
+        
+        .total-display { 
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background-color: var(--acai-roxo-light);
+            border-radius: 10px;
+            font-size: 1.8em; 
+            font-weight: bold; 
+            color: var(--acai-roxo-dark); 
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .total-display span {
+            color: var(--acai-pink-highlight);
+            font-size: 1.2em;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 2px solid var(--acai-roxo-light);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+            color: #4a148c; /* Roxo escuro */
+        }
+        .payment-option:hover {
+            background-color: #fce4ec; /* Lilás bem claro, quase branco-rosado */
+            border-color: var(--acai-roxo-medium);
+        }
+        .payment-option input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.5);
+            accent-color: var(--acai-roxo-medium);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--acai-roxo-dark);
+        }
+        .form-group input[type="text"], .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--acai-roxo-light);
+            border-radius: 8px;
+            box-sizing: border-box; /* Garante que padding não estoure o width */
+            transition: border-color 0.2s;
+        }
+        .form-group input[type="text"]:focus, .form-group textarea:focus {
+            border-color: var(--acai-roxo-medium);
+            outline: none;
+            box-shadow: 0 0 5px rgba(124, 77, 255, 0.5);
+        }
+
+        /* Estilos para a área de detalhes de pagamento dinâmica */
+        .payment-details {
+            margin-top: 15px;
+            padding: 15px;
+            border: 1px dashed var(--acai-pink-highlight);
+            border-radius: 8px;
+            background-color: #fffde7; /* Amarelo muito claro para destaque */
+        }
+        
+        /* Estilos do QR Code PIX simulado */
+        .pix-qrcode {
+            text-align: center;
+            padding: 20px;
+        }
+        .pix-qrcode img {
+            width: 150px;
+            height: 150px;
+            border: 5px solid var(--acai-roxo-medium);
+            border-radius: 5px;
+        }
+        .pix-key {
+            background-color: var(--acai-roxo-light);
+            padding: 8px;
+            margin-top: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            cursor: pointer;
+        }
+        
+        .actions { margin-top: 30px; display: flex; flex-direction: column; gap: 10px;}
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.2s;
+            text-align: center;
+        }
+        /* Botão Confirmar Pagamento (Verde) */
+        .btn-confirm { background-color: var(--acai-verde-confirm); color: white; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .btn-confirm:hover { background-color: #388e3c; transform: translateY(-2px); }
+        
+        /* Botão Voltar (Roxo) */
+        .btn-back { background-color: var(--acai-roxo-medium); color: white; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .btn-back:hover { background-color: var(--acai-roxo-dark); transform: translateY(-2px); }
+
+        .confirmation-message {
+            text-align: center;
+            padding: 40px;
+            background-color: #e8f5e9; /* Verde claro */
+            border: 2px solid var(--acai-verde-confirm);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .confirmation-message h2 {
+            color: var(--acai-verde-confirm);
+            border-bottom: none;
+        }
+        /* Responsividade básica */
+        @media (max-width: 600px) {
+            .total-display { font-size: 1.5em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Título principal -->
+        <h1>🧾 Revisão e Pagamento 🧾</h1>
+
+        {% if confirmado %}
+            <!-- Exibe a mensagem de confirmação se o pedido foi finalizado (após POST) -->
+            <div class="confirmation-message">
+                <h2>🎉 Pedido Confirmado! 🎉</h2>
+                <p>Obrigado por sua compra na Cia. do Açaí. Seu pedido será preparado em breve!</p>
+                <p><strong>Total Pago: R$ {{ "%.2f"|format(total) }}</strong></p>
+            </div>
+            
+            <div class="actions">
+                <!-- Retorna ao cardápio após a confirmação -->
+                <a href="{{ url_for('index') }}" class="btn btn-back">✨ Novo Pedido</a>
+            </div>
+
+        {% else %}
+            <!-- Exibe a tela de pagamento (GET) -->
+            <div class="total-display">
+                Total do Pedido: <span>R$ {{ "%.2f"|format(total) }}</span>
+            </div>
+
+            <h2>Endereço de Entrega</h2>
+            
+            <!-- O formulário POSTa de volta para 'finalizar_pedido' no app.py para simular a conclusão -->
+            <form method="POST" action="{{ url_for('finalizar_pedido') }}" onsubmit="return validateForm()">
+                
+                <div class="form-group">
+                    <label for="address">Rua e Número:</label>
+                    <!-- Adiciona a simulação do Autocompletar (Google Maps) -->
+                    <input type="text" id="address" name="address" 
+                           placeholder="Comece a digitar o endereço (ex: Rua Açaí)..." 
+                           required 
+                           oninput="simulateAutocomplete(this.value)">
+                    <div id="autocomplete-suggestions" style="border: 1px solid #ccc; border-top: none; max-height: 150px; overflow-y: auto; background-color: #fff; z-index: 10; position: relative; cursor: pointer;"></div>
+                    <small style="color: var(--acai-roxo-dark);">*Simulação de integração com Google Maps</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="complement">Detalhes (Apto, Bloco, Bairro):</label>
+                    <input type="text" id="complement" name="complement" placeholder="Ex: Apto 101, Bairro Roxinho" required>
+                </div>
+
+                <h2>Escolha a Forma de Pagamento</h2>
+                <div class="payment-options">
+                    
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="pix" required checked onchange="showPaymentDetails('pix')">
+                        <span>📲 PIX (Pagamento Imediato)</span>
+                    </label>
+                    
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="card" onchange="showPaymentDetails('card')">
+                        <span>💳 Cartão de Crédito/Débito (Online)</span>
+                    </label>
+
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="cash" onchange="showPaymentDetails('cash')">
+                        <span>💰 Dinheiro (Na Entrega)</span>
+                    </label>
+                </div>
+
+                <!-- Área Dinâmica para Detalhes de Pagamento -->
+                <div id="payment-details-area">
+                    <!-- Conteúdo gerado via JavaScript -->
+                </div>
+
+                <h2>Observações do Pedido</h2>
+                <div class="form-group">
+                    <label for="notes">Detalhes:</label>
+                    <textarea id="notes" name="notes" rows="3" placeholder="Ex: Sem talher, deixar na portaria, ligar antes de subir."></textarea>
+                </div>
+
+                <div class="actions">
+                    <!-- Botão que envia o formulário para o mesmo endpoint, simulando a finalização -->
+                    <button type="submit" class="btn btn-confirm" id="confirm-button">Confirmar Pagamento e Finalizar</button>
+                    <!-- Rota de volta para o carrinho -->
+                    <a href="{{ url_for('ver_carrinho') }}" class="btn btn-back">Voltar ao Carrinho</a>
+                </div>
+            </form>
+
+        {% endif %}
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializa mostrando os detalhes do PIX, já que ele está marcado como checked
+            showPaymentDetails('pix'); 
+        });
+
+        // Simulação do Autocompletar do Google Maps
+        const MOCK_ADDRESSES = [
+            "Rua Açaí, 123 - Centro",
+            "Avenida Roxinho, 456 - Bairro Lilás",
+            "Travessa Doce Fruta, 789 - Vila Berry",
+            "Rua Pão de Mel, 10 - Bela Vista"
+        ];
+        
+        function simulateAutocomplete(inputValue) {
+            const suggestionsDiv = document.getElementById('autocomplete-suggestions');
+            suggestionsDiv.innerHTML = '';
+            
+            if (inputValue.length < 3) return;
+
+            const filtered = MOCK_ADDRESSES.filter(addr => 
+                addr.toLowerCase().includes(inputValue.toLowerCase())
+            );
+
+            if (filtered.length > 0) {
+                filtered.forEach(address => {
+                    const suggestion = document.createElement('div');
+                    suggestion.style.padding = '10px';
+                    suggestion.style.borderBottom = '1px solid #eee';
+                    suggestion.textContent = address;
+                    
+                    suggestion.onclick = () => {
+                        document.getElementById('address').value = address.split(' - ')[0]; // Coloca só a rua/número
+                        document.getElementById('complement').value = address.split(' - ').length > 1 ? address.split(' - ')[1] : ''; // Coloca bairro/complemento
+                        suggestionsDiv.innerHTML = ''; // Limpa as sugestões
+                    };
+                    suggestionsDiv.appendChild(suggestion);
+                });
+            } else {
+                 suggestionsDiv.innerHTML = '<div style="padding: 10px; color: gray;">Nenhum endereço encontrado.</div>';
+            }
+        }
+
+        // Lógica de Pagamento Dinâmico
+        function showPaymentDetails(method) {
+            const area = document.getElementById('payment-details-area');
+            let content = '';
+            
+            // Reabilita o botão (caso tenha sido desabilitado)
+            document.getElementById('confirm-button').disabled = false;
+            
+            if (method === 'pix') {
+                content = `
+                    <div class="payment-details">
+                        <div class="form-group">
+                            <label for="cpf_pix">CPF/CNPJ para emissão:</label>
+                            <input type="text" id="cpf_pix" name="cpf_pix" placeholder="000.000.000-00" required>
+                        </div>
+                        <div class="pix-qrcode">
+                            <img src="https://placehold.co/150x150/673ab7/ffffff?text=QR+Code+PIX" alt="QR Code PIX Simulado">
+                            <p class="pix-key" onclick="copyToClipboard('ChavePixSimulada12345')">Toque para Copiar Código PIX</p>
+                            <input type="hidden" name="payment_detail" value="ChavePixSimulada12345">
+                        </div>
+                    </div>
+                `;
+            } else if (method === 'card') {
+                content = `
+                    <div class="payment-details">
+                        <div class="form-group">
+                            <label for="card_number">Número do Cartão:</label>
+                            <input type="text" id="card_number" name="card_number" placeholder="XXXX XXXX XXXX XXXX" required>
+                        </div>
+                        <div style="display: flex; gap: 15px;">
+                            <div class="form-group" style="flex: 1;">
+                                <label for="card_expiry">Validade (MM/AA):</label>
+                                <input type="text" id="card_expiry" name="card_expiry" placeholder="01/25" required>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label for="card_cvv">CVV:</label>
+                                <input type="text" id="card_cvv" name="card_cvv" placeholder="123" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="card_name">Nome no Cartão:</label>
+                            <input type="text" id="card_name" name="card_name" placeholder="Nome Impresso no Cartão" required>
+                        </div>
+                        <input type="hidden" name="payment_detail" value="CartaoVirtual">
+                    </div>
+                `;
+            } else if (method === 'cash') {
+                content = `
+                    <div class="payment-details">
+                        <p style="color: var(--acai-verde-confirm); font-weight: bold; text-align: center;">Pagamento será efetuado na entrega. Por favor, prepare o valor exato.</p>
+                        <input type="hidden" name="payment_detail" value="DinheiroNaEntrega">
+                    </div>
+                `;
+            }
+            area.innerHTML = content;
+        }
+
+        // Função para copiar texto (uso em ambiente Canvas/iFrame)
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('input');
+            document.body.appendChild(tempInput);
+            tempInput.value = text;
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            alert('Código PIX copiado para a área de transferência!');
+        }
+        
+        // Validação básica do formulário antes do POST (Simulação)
+        function validateForm() {
+            const method = document.querySelector('input[name="payment_method"]:checked').value;
+            const address = document.getElementById('address').value.trim();
+            const complement = document.getElementById('complement').value.trim();
+
+            if (address === "" || complement === "") {
+                alert("Por favor, preencha o Endereço Completo para a entrega.");
+                return false;
+            }
+
+            if (method === 'pix') {
+                const cpfPix = document.getElementById('cpf_pix').value.trim();
+                if (cpfPix === "") {
+                    alert("Por favor, insira o CPF/CNPJ para gerar o PIX.");
+                    return false;
+                }
+            } else if (method === 'card') {
+                // Adicione validações mais robustas aqui (ex: Luhn para o número do cartão)
+                const cardNumber = document.getElementById('card_number').value.trim();
+                if (cardNumber === "" || cardNumber.length < 16) {
+                    alert("Por favor, insira um número de cartão válido.");
+                    return false;
+                }
+            }
+            
+            // Em caso de sucesso, o PIX e Cartão seriam processados aqui,
+            // mas estamos apenas enviando o formulário para o backend Flask mockar a confirmação.
+            return true;
+        }
+
+    </script>
+</body>
+</html>

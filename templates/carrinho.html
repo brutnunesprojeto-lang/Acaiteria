@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrinho de Compras | Cia. do Açaí</title>
+    <style>
+        /* Definindo as cores roxas do Açaí */
+        :root {
+            --acai-roxo-dark: #673ab7; /* Roxo escuro */
+            --acai-roxo-medium: #7c4dff; /* Roxo médio */
+            --acai-roxo-light: #e1bee7; /* Lilás claro */
+            --acai-pink-highlight: #d81b60; /* Destaque pink */
+            --acai-verde-confirm: #43a047; /* Verde da polpa (mantido) */
+            --acai-vermelho-remover: #ef5350; /* Vermelho de remover (mantido) */
+            --acai-fundo-degrade-start: #f3e5f5; /* Fundo lilás muito claro */
+            --acai-fundo-degrade-end: #e1bee7; /* Fundo lilás claro */
+            --acai-borda-escura: #9c27b0; /* Borda principal */
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            /* Novo Degradê de Açaí/Roxo */
+            background: linear-gradient(135deg, var(--acai-fundo-degrade-start) 0%, var(--acai-roxo-light) 100%);
+            color: #1a237e; 
+        }
+        .container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            background-color: white; 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); 
+            /* Nova Borda Roxo */
+            border: 5px solid var(--acai-borda-escura);
+        }
+        h1 { 
+            color: var(--acai-roxo-dark); 
+            text-align: center; 
+            /* Nova linha roxa */
+            border-bottom: 3px solid var(--acai-roxo-medium); 
+            padding-bottom: 10px; 
+            margin-bottom: 20px;
+        }
+        .item-list { list-style: none; padding: 0; }
+        .item-list li { 
+            display: grid; 
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            align-items: center;
+            padding: 10px 0; 
+            /* Nova linha tracejada lilás */
+            border-bottom: 1px dashed var(--acai-roxo-light); 
+        }
+        .item-list li:last-child { border-bottom: none; }
+        .item-list .header { 
+            font-weight: bold; 
+            /* Nova linha roxa */
+            border-bottom: 2px solid var(--acai-roxo-medium); 
+            padding-bottom: 5px; 
+            margin-bottom: 10px; 
+            color: var(--acai-roxo-dark);
+        }
+
+        .item-name { font-weight: bold; color: var(--acai-roxo-dark); }
+        .total-area { 
+            margin-top: 20px; 
+            padding-top: 15px; 
+            border-top: 2px solid var(--acai-roxo-dark); 
+            display: flex; 
+            justify-content: space-between; 
+            font-size: 1.6em; 
+            font-weight: bold; 
+            color: var(--acai-pink-highlight); /* Cor de destaque para o total */
+        }
+        .empty-cart { text-align: center; color: #455a64; padding: 50px 0; }
+        
+        .actions { margin-top: 30px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;}
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.2s;
+            flex-grow: 1;
+            text-align: center;
+        }
+        /* Botão Finalizar Pedido (Mantido verde para contraste/confirmação) */
+        .btn-checkout { background-color: var(--acai-verde-confirm); color: white; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .btn-checkout:hover { background-color: #388e3c; transform: translateY(-2px); }
+        
+        /* Botão Remover (Mantido vermelho) */
+        .btn-clear { background-color: var(--acai-vermelho-remover); color: white; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .btn-clear:hover { background-color: #e53935; transform: translateY(-2px); }
+        
+        /* Botão Voltar (Novo Roxo) */
+        .btn-back { background-color: var(--acai-roxo-medium); color: white; margin-top: 20px; width: 100%; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .btn-back:hover { background-color: var(--acai-roxo-dark); transform: translateY(-2px); }
+
+        /* Responsividade */
+        @media (max-width: 600px) {
+            .item-list li {
+                grid-template-columns: 1fr 1fr; 
+                gap: 5px;
+                font-size: 0.9em;
+            }
+            .item-list .header {
+                display: none; 
+            }
+            .total-area {
+                font-size: 1.4em;
+            }
+            .actions {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+                flex-grow: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Ícone alterado para um roxo/açaí -->
+        <h1>💜 Seu Carrinho Açaí 💜</h1>
+
+        {% if carrinho %}
+        
+            <ul class="item-list">
+                <!-- Cabeçalho da tabela -->
+                <li class="header">
+                    <span>Item</span>
+                    <span>Qtd</span>
+                    <span>Preço Unit.</span>
+                    <span>Subtotal</span>
+                </li>
+
+                <!-- Itera sobre cada item no carrinho -->
+                {% for item in carrinho %}
+                {% if 'subtotal' in item %}
+                <li>
+                    <span class="item-name">{{ item.nome }}</span>
+                    <span>{{ item.quantidade }}</span>
+                    <span>R$ {{ "%.2f"|format(item.preco_unitario) }}</span>
+                    <span class="item-price">R$ {{ "%.2f"|format(item.subtotal) }}</span>
+                </li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+            
+            <div class="total-area">
+                <span>Total Final Roxo:</span>
+                <span>R$ {{ "%.2f"|format(total) }}</span>
+            </div>
+
+            <div class="actions">
+                <!-- Botão que limpa a sessão e retorna ao cardápio -->
+                <a href="{{ url_for('limpar_carrinho') }}" class="btn btn-clear">Remover o Pedido</a>
+
+                <!-- Botão para Finalizar Pedido (Leva para a escolha de pagamento) -->
+                <!-- A rota 'finalizar_pedido' está correta e é usada no Python -->
+                <a href="{{ url_for('finalizar_pedido') }}" class="btn btn-checkout">Avançar para Pagamento</a>
+            </div>
+
+        {% else %}
+            <div class="empty-cart">
+                <!-- Mensagem adaptada ao tema Roxo -->
+                <p>Seu carrinho está vazio como uma tigela sem açaí. Adicione nossos itens roxos!</p>
+            </div>
+        {% endif %}
+
+        <div class="actions">
+            <!-- Botão para voltar ao cardápio -->
+            <a href="{{ url_for('index') }}" class="btn btn-back">⬅️ Voltar ao Cardápio</a>
+        </div>
+    </div>
+</body>
+</html>

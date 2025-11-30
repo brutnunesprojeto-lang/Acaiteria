@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro | Cia. do Açaí</title>
+    <!-- Carrega Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Cores consistentes com o tema Açaí */
+        :root {
+            --acai-roxo-dark: #673ab7; 
+            --acai-roxo-medium: #7c4dff; 
+            --acai-pink-highlight: #d81b60; 
+            --acai-fundo-degrade-start: #f3e5f5; 
+            --acai-fundo-degrade-end: #e1bee7; 
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--acai-fundo-degrade-start) 0%, var(--acai-fundo-degrade-end) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            max-width: 450px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 4px solid var(--acai-roxo-medium);
+        }
+
+        .input-group label {
+            color: var(--acai-roxo-dark);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .input-group input {
+            border: 2px solid #e1bee7;
+            padding: 10px;
+            border-radius: 8px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .input-group input:focus {
+            border-color: var(--acai-roxo-medium);
+            outline: none;
+            box-shadow: 0 0 5px rgba(124, 77, 255, 0.5);
+        }
+
+        .btn-register {
+            background-color: var(--acai-pink-highlight);
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .btn-register:hover {
+            background-color: #c2185b; /* Um pink mais escuro */
+            transform: translateY(-2px);
+        }
+        
+        .btn-back {
+            background-color: #9e9e9e;
+            transition: background-color 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1 class="text-3xl font-bold text-center mb-6" style="color: var(--acai-roxo-dark);">
+            👋 Crie sua Conta Açaí
+        </h1>
+        <p class="text-center text-gray-500 mb-8">
+            Registre-se para salvar seus dados e agilizar seus pedidos!
+        </p>
+
+        <!-- Formulário de Registro (Envia para a rota /registrar POST no app.py) -->
+        <form method="POST" action="{{ url_for('registrar') }}" class="space-y-6">
+            
+            <!-- Campo Nome -->
+            <div class="input-group">
+                <label for="nome" class="block text-sm">Nome Completo</label>
+                <input type="text" id="nome" name="nome" required 
+                       class="w-full">
+            </div>
+
+            <!-- Campo Email -->
+            <div class="input-group">
+                <label for="email" class="block text-sm">Email</label>
+                <input type="email" id="email" name="email" required 
+                       class="w-full" placeholder="seuemail@exemplo.com">
+            </div>
+
+            <!-- Campo Endereço Preferido (Simulação) -->
+            <div class="input-group">
+                <label for="address" class="block text-sm">Endereço Principal (Rua, Número, Bairro)</label>
+                <input type="text" id="address" name="address" required 
+                       class="w-full" placeholder="Ex: Rua Açaí, 123, Bairro Roxinho">
+            </div>
+
+            <!-- Botão de Cadastro -->
+            <button type="submit" 
+                    class="btn-register w-full py-3 text-white font-bold rounded-full text-lg shadow-md hover:shadow-xl">
+                CADASTRAR E ENTRAR
+            </button>
+        </form>
+
+        <div class="mt-6 text-center">
+            <a href="{{ url_for('index') }}" 
+               class="btn-back inline-block px-4 py-2 text-white font-medium rounded-full text-sm">
+                Voltar ao Cardápio
+            </a>
+        </div>
+    </div>
+</body>
+</html>

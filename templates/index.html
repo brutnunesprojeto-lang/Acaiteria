@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio Cia. do Açaí</title>
+    <!-- Carrega Tailwind CSS para estilização fácil e moderna -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuração de cores e fonte base */
+        :root {
+            --acai-roxo-dark: #673ab7; /* Roxo escuro */
+            --acai-roxo-medium: #7c4dff; /* Roxo médio */
+            --acai-pink-highlight: #d81b60; /* Destaque pink */
+            --acai-fundo-degrade-start: #f3e5f5; /* Lilás claro */
+            --acai-fundo-degrade-end: #e1bee7; /* Lilás um pouco mais escuro */
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--acai-fundo-degrade-start) 0%, var(--acai-fundo-degrade-end) 100%);
+            min-height: 100vh;
+        }
+
+        /* Efeito 3D nos Cards (Container Padrão) */
+        .card-3d-container {
+            perspective: 1000px;
+        }
+
+        /* O Cartão em si */
+        .card-3d {
+            transition: transform 0.5s ease-out, box-shadow 0.5s ease-out;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            min-height: 250px;
+        }
+
+        /* Efeito de inclinação 3D ao passar o mouse */
+        .card-3d:hover {
+            transform: scale(1.03) rotateX(2deg) rotateY(-2deg);
+            box-shadow: 0 15px 30px rgba(124, 77, 255, 0.4);
+        }
+
+        /* Estilização para o Radio Button de Tamanho Selecionado */
+        .size-card input:checked + label .card-3d {
+            transform: scale(1.03);
+            border-color: var(--acai-pink-highlight);
+            box-shadow: 0 0 0 5px rgba(216, 27, 96, 0.3);
+        }
+
+        /* Estilização para o Checkbox de Adicional Selecionado */
+        .topping-card input:checked + label .card-3d {
+            border-color: var(--acai-roxo-medium);
+            background-color: #f3e5f5; /* Fundo levemente lilás */
+        }
+        
+        /* Decoração de Fundo (Fixed) */
+        .bg-decoration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .acai-blob {
+            position: absolute;
+            background-color: var(--acai-roxo-dark);
+            border-radius: 50%;
+            animation: float-bob 15s infinite ease-in-out alternate;
+        }
+        
+        /* Posições aleatórias para as "polpas" */
+        .acai-blob:nth-child(1) { top: 10%; left: 5%; width: 150px; height: 150px; animation-delay: 0s; }
+        .acai-blob:nth-child(2) { bottom: 20%; right: 10%; width: 100px; height: 100px; background-color: var(--acai-pink-highlight); animation-delay: 3s; }
+        .acai-blob:nth-child(3) { top: 50%; right: 5%; width: 200px; height: 200px; animation-delay: 6s; }
+        .acai-blob:nth-child(4) { bottom: 5%; left: 30%; width: 70px; height: 70px; background-color: var(--acai-roxo-medium); animation-delay: 9s; }
+        
+        @keyframes float-bob {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(20px, 30px) rotate(10deg); }
+            100% { transform: translate(-10px, -20px) rotate(-5deg); }
+        }
+        
+        .text-gray-900 {
+            color: #1f2937;
+        }
+    </style>
+    <!-- Inclui Lucide Icons para ícones modernos -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="text-gray-900 relative overflow-x-hidden">
+    <!-- Decoração de Fundo (Fixed) -->
+    <div class="bg-decoration">
+        <div class="acai-blob"></div>
+        <div class="acai-blob"></div>
+        <div class="acai-blob"></div>
+        <div class="acai-blob"></div>
+    </div>
+
+    <!-- Conteúdo Principal (Scrollable) -->
+    <div class="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto"> 
+
+        <!-- Header / Navegação -->
+        <header class="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-lg flex justify-between items-center mb-10 sticky top-0 z-20 border-b-4 border-acai-roxo-medium" style="--acai-roxo-medium: #7c4dff;">
+            <div class="flex items-center">
+                <span class="text-4xl mr-3" style="color: var(--acai-pink-highlight);">🍨</span>
+                <h1 class="text-2xl font-extrabold" style="color: var(--acai-roxo-dark);">Cia. do Açaí</h1>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <span class="text-sm font-medium text-gray-600 hidden sm:inline">Bem-vindo, {{ user_name | default('Visitante') }}!</span>
+                
+                <!-- Botão de Carrinho -->
+                <a href="{{ url_for('ver_carrinho') }}" class="relative inline-flex items-center justify-center p-2 rounded-full transition duration-300 ease-in-out transform hover:scale-110" style="background-color: var(--acai-roxo-medium); color: white;">
+                    <i data-lucide="shopping-cart"></i>
+                    {% if carrinho_count and carrinho_count > 0 %}
+                        <span class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 rounded-full" style="background-color: var(--acai-pink-highlight);">
+                            {{ carrinho_count }}
+                        </span>
+                    {% endif %}
+                </a>
+                
+                <!-- Botão de Perfil/Registro -->
+                <a href="{{ url_for('perfil') }}" class="p-2 rounded-full transition duration-300 ease-in-out transform hover:scale-110" style="background-color: var(--acai-roxo-dark); color: white;">
+                    <i data-lucide="user"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- FORMULÁRIO ÚNICO PARA MONTAGEM DO AÇAÍ -->
+        <form id="acai-builder-form" method="POST" action="{{ url_for('adicionar_com_quantidade', produto_id=1) }}">
+            <!-- Input escondido que irá carregar o JSON do pedido completo -->
+            <input type="hidden" name="pedido_personalizado" id="pedido_personalizado_input">
+
+            <!-- SEÇÃO 1: ESCOLHA O TAMANHO BASE -->
+            <section class="mb-12 p-6 bg-white/70 rounded-2xl shadow-xl">
+                <h2 class="text-3xl font-black mb-6" style="color: var(--acai-roxo-dark);">
+                    1. Escolha o Tamanho do seu Açaí
+                </h2>
+                
+                <!-- Grid de Tamanhos Fixos (Radio Buttons) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
+                    
+                    <!-- Açaí 300ml (ID 1) -->
+                    <div class="card-3d-container size-card">
+                        <input type="radio" id="size_300" name="acai_size" value="1" data-price="12.00" class="hidden" required>
+                        <label for="size_300" class="block cursor-pointer">
+                            <div class="card-3d bg-white rounded-xl border-4 border-purple-300 p-6 flex flex-col items-center justify-between text-center">
+                                <!-- ÍCONE ATUALIZADO (Colher + Bowl) -->
+                                <span class="text-6xl mb-4 p-3 rounded-full shadow-inner" style="background-color: var(--acai-fundo-degrade-end); color: var(--acai-roxo-dark);">🥄</span>
+                                <h3 class="text-2xl font-bold mb-2" style="color: var(--acai-roxo-dark);">300 ml</h3>
+                                <p class="text-4xl font-extrabold mb-2" style="color: var(--acai-pink-highlight);">R$ 12,00</p>
+                                <!-- FRASE REINSERIDA -->
+                                <p class="text-sm text-gray-500 text-center">Tamanho ideal para matar a vontade!</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Açaí 500ml (ID 2) -->
+                    <div class="card-3d-container size-card">
+                        <input type="radio" id="size_500" name="acai_size" value="2" data-price="18.00" class="hidden" checked>
+                        <label for="size_500" class="block cursor-pointer">
+                            <div class="card-3d bg-white rounded-xl border-4 border-purple-400 p-6 flex flex-col items-center justify-between text-center">
+                                <!-- ÍCONE ATUALIZADO (Copo Médio) -->
+                                <span class="text-6xl mb-4 p-3 rounded-full shadow-inner" style="background-color: var(--acai-fundo-degrade-end); color: var(--acai-roxo-dark);">🥤</span>
+                                <h3 class="text-2xl font-bold mb-2" style="color: var(--acai-roxo-dark);">500 ml</h3>
+                                <p class="text-4xl font-extrabold mb-2" style="color: var(--acai-pink-highlight);">R$ 18,00</p>
+                                <!-- FRASE REINSERIDA -->
+                                <p class="text-sm text-gray-500 text-center">O campeão de vendas! Perfeito para o lanche.</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Açaí 700ml (ID 3) -->
+                    <div class="card-3d-container size-card">
+                        <input type="radio" id="size_700" name="acai_size" value="3" data-price="24.00" class="hidden">
+                        <label for="size_700" class="block cursor-pointer">
+                            <div class="card-3d bg-white rounded-xl border-4 border-purple-500 p-6 flex flex-col items-center justify-between text-center">
+                                <!-- ÍCONE ATUALIZADO (Cacho de Açaí) -->
+                                <span class="text-6xl mb-4 p-3 rounded-full shadow-inner" style="background-color: var(--acai-fundo-degrade-end); color: var(--acai-roxo-dark);">🍇</span>
+                                <h3 class="text-2xl font-bold mb-2" style="color: var(--acai-roxo-dark);">700 ml</h3>
+                                <p class="text-4xl font-extrabold mb-2" style="color: var(--acai-pink-highlight);">R$ 24,00</p>
+                                <!-- FRASE REINSERIDA -->
+                                <p class="text-sm text-gray-500 text-center">Para dividir ou para quem ama de verdade!</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- SEÇÃO 2: ESCOLHA OS ADICIONAIS -->
+            <section class="mb-12 mt-10 p-6 bg-white/70 rounded-2xl shadow-xl">
+                <h2 class="text-3xl font-black mb-6" style="color: var(--acai-roxo-dark);">
+                    2. Escolha Seus Adicionais (R$ 1,50 a R$ 3,00)
+                </h2>
+                
+                <!-- Dados Mockados para os Adicionais -->
+                {% set adicionais_mock = {
+                    4: {'nome': 'Banana Fatiada', 'preco': 2.00, 'icone': '🍌', 'id': 'add_banana'},
+                    5: {'nome': 'Leite Condensado', 'preco': 2.50, 'icone': '🥛', 'id': 'add_leitecond'},
+                    6: {'nome': 'Granola Crocante', 'preco': 1.50, 'icone': '🌾', 'id': 'add_granola'},
+                    7: {'nome': 'Morango Fresco', 'preco': 3.00, 'icone': '🍓', 'id': 'add_morango'},
+                    8: {'nome': 'Mel', 'preco': 2.00, 'icone': '🍯', 'id': 'add_mel'}
+                } %}
+                
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-6">
+                    {% for id, produto in adicionais_mock.items() %}
+                    <div class="card-3d-container topping-card">
+                        
+                        <!-- Checkbox Escondido -->
+                        <input type="checkbox" id="{{ produto.id }}" name="adicional_id_{{ id }}" value="{{ id }}" data-price="{{ "%.2f"|format(produto.preco) }}" class="hidden additional-item">
+                        
+                        <!-- Label que funciona como Card Clicável -->
+                        <label for="{{ produto.id }}" class="block cursor-pointer">
+                            <div class="card-3d bg-white rounded-xl border-2 border-pink-300 p-4 flex flex-col items-center justify-between text-center h-full">
+                                
+                                <!-- Ícone -->
+                                <span class="text-4xl mb-2">{{ produto.icone }}</span>
+                                
+                                <!-- Nome e Preço -->
+                                <h3 class="text-sm font-bold mt-2 mb-1" style="color: var(--acai-roxo-dark);">{{ produto.nome }}</h3>
+                                <p class="text-base font-extrabold mb-3" style="color: var(--acai-pink-highlight);">R$ {{ "%.2f"|format(produto.preco) }}</p>
+
+                                <!-- Contador de Quantidade -->
+                                <div class="flex items-center justify-center w-full">
+                                    <button type="button" class="qty-btn" data-action="decrement" data-target="#qty_{{ id }}" disabled>-</button>
+                                    <input type="number" 
+                                           id="qty_{{ id }}" 
+                                           name="quantidade_{{ id }}" 
+                                           value="1" 
+                                           min="1" 
+                                           max="5"
+                                           class="w-10 p-1 text-center border rounded-lg text-xs mx-1"
+                                           style="border-color: var(--acai-roxo-medium);"
+                                           readonly>
+                                    <button type="button" class="qty-btn" data-action="increment" data-target="#qty_{{ id }}" disabled>+</button>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            
+            <!-- SEÇÃO 3: RESUMO E FINALIZAÇÃO -->
+            <section class="mt-10 p-6 bg-white rounded-2xl shadow-2xl border-t-4 border-b-4 border-acai-pink-highlight sticky bottom-0 z-10">
+                <div class="flex flex-col sm:flex-row justify-between items-center">
+                    
+                    <!-- Resumo do Preço -->
+                    <div class="mb-4 sm:mb-0">
+                        <p class="text-lg font-semibold text-gray-700">Resumo do Pedido:</p>
+                        <p class="text-4xl font-extrabold" style="color: var(--acai-roxo-dark);">
+                            Total: <span id="total-price" style="color: var(--acai-pink-highlight);">R$ 0,00</span>
+                        </p>
+                    </div>
+
+                    <!-- Botão de Ação Único -->
+                    <button type="submit" 
+                            id="submit-acai-button"
+                            class="w-full sm:w-auto px-10 py-4 rounded-full text-white font-black text-xl uppercase tracking-wider transition duration-300 ease-in-out transform hover:scale-[1.05] hover:shadow-2xl disabled:opacity-50"
+                            style="background-color: var(--acai-roxo-medium);"
+                            disabled>
+                        <i data-lucide="package" class="inline w-6 h-6 mr-2"></i> ADICIONAR MEU AÇAÍ AO CARRINHO
+                    </button>
+                </div>
+            </section>
+        </form>
+
+        <!-- Rodapé/Info Adicional -->
+        <footer class="text-center mt-8 pb-4 text-gray-600 text-sm">
+            <p>&copy; 2025 Cia. do Açaí. A doçura da vida em uma tigela.</p>
+        </footer>
+    </div>
+
+    <!-- Adicionando a Seção de Chat (Atendente) -->
+    <div class="fixed bottom-4 right-4 z-30">
+        <!-- Botão Flutuante de Chat -->
+        <button id="chat-button" 
+                class="w-16 h-16 rounded-full shadow-2xl flex items-center justify-center transition duration-300 ease-in-out transform hover:scale-110"
+                style="background-color: var(--acai-pink-highlight); color: white;">
+            <i data-lucide="message-square" class="w-8 h-8"></i>
+        </button>
+
+        <!-- Container do Chat (Invisível por padrão) -->
+        <div id="chat-window" class="hidden absolute bottom-20 right-0 w-80 h-96 bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden border-4 border-acai-roxo-medium" style="--acai-roxo-medium: #7c4dff;">
+            
+            <!-- Header do Chat -->
+            <div class="p-3 font-bold text-white flex justify-between items-center" style="background-color: var(--acai-roxo-dark);">
+                <span>Atendimento Roxo</span>
+                <button onclick="document.getElementById('chat-window').classList.add('hidden')" class="text-white hover:text-gray-300">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Área de Mensagens -->
+            <div id="messages-container" class="flex-grow p-3 space-y-3 overflow-y-auto bg-gray-50">
+                <!-- Mensagem de Boas-Vindas Inicial -->
+                <div class="flex justify-start">
+                    <div class="bg-gray-200 p-2 rounded-lg max-w-[80%] text-sm shadow-sm">
+                        Olá! Sou sua atendente virtual. Como posso te ajudar com o seu pedido hoje?
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área de Input -->
+            <div class="p-3 border-t flex items-center">
+                <input type="text" id="chat-input" placeholder="Digite sua mensagem..." class="flex-grow p-2 border rounded-l-lg text-sm focus:ring-1 focus:ring-purple-500 focus:border-purple-500" onkeydown="if(event.key === 'Enter') sendMessage()">
+                <button id="send-button" onclick="sendMessage()" class="p-2 rounded-r-lg text-white font-bold transition duration-200" style="background-color: var(--acai-roxo-medium);">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <!-- Indicador de Carregamento -->
+            <div id="chat-loading" class="absolute inset-0 bg-white/70 backdrop-blur-sm flex items-center justify-center hidden">
+                <span class="text-sm font-bold" style="color: var(--acai-roxo-dark);">Digitando...</span>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Script para carregar os ícones e adicionar a lógica do Chat e Montagem do Açaí -->
+    <script>
+        lucide.createIcons();
+
+        // Variáveis globais do Canvas (MANDATORY for Firebase - Mantidas para o ambiente)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // =================================================================
+        // LÓGICA DE MONTAGEM E CÁLCULO DE PREÇO
+        // =================================================================
+
+        const form = document.getElementById('acai-builder-form');
+        const totalPriceElement = document.getElementById('total-price');
+        const submitButton = document.getElementById('submit-acai-button');
+        const sizeRadios = document.querySelectorAll('input[name="acai_size"]');
+        const additionalCheckboxes = document.querySelectorAll('.additional-item');
+        const qtyInputs = document.querySelectorAll('.qty-input');
+        const qtyButtons = document.querySelectorAll('.qty-btn');
+
+        // Função para calcular e atualizar o preço total
+        function calculateTotal() {
+            let total = 0;
+            let sizeSelected = false;
+
+            // 1. Calcular o preço do Tamanho Base
+            sizeRadios.forEach(radio => {
+                if (radio.checked) {
+                    total += parseFloat(radio.dataset.price);
+                    sizeSelected = true;
+                }
+            });
+
+            // 2. Calcular o preço dos Adicionais
+            additionalCheckboxes.forEach(checkbox => {
+                const id = checkbox.value;
+                const qtyInput = document.getElementById(`qty_${id}`);
+                
+                // Se o adicional estiver marcado, adicione seu preço
+                if (checkbox.checked) {
+                    const price = parseFloat(checkbox.dataset.price);
+                    const quantity = parseInt(qtyInput.value);
+                    total += price * quantity;
+                }
+            });
+
+            // Atualiza o display do preço
+            totalPriceElement.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+
+            // Habilita o botão se o tamanho base for selecionado
+            submitButton.disabled = !sizeSelected;
+        }
+
+        // Função para configurar o estado dos inputs de quantidade
+        function setupQuantityInputs(checkbox, enable) {
+            const id = checkbox.value;
+            const qtyInput = document.getElementById(`qty_${id}`);
+            // Encontra os botões de incremento/decremento associados
+            const parent = checkbox.closest('.topping-card');
+            const buttons = parent.querySelectorAll('.qty-btn');
+
+            if (enable) {
+                // Habilita o input e botões
+                qtyInput.disabled = false;
+                qtyInput.value = 1; // Reseta para 1 ao ser selecionado
+                buttons.forEach(btn => btn.disabled = false);
+            } else {
+                // Desabilita e zera a quantidade
+                qtyInput.disabled = true;
+                qtyInput.value = 0;
+                buttons.forEach(btn => btn.disabled = true);
+            }
+        }
+
+        // 3. Lógica para manipular os botões de quantidade (+/-)
+        qtyButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                e.preventDefault(); // Previne o submit do form
+                const action = button.dataset.action;
+                const targetId = button.dataset.target;
+                const targetInput = document.querySelector(targetId);
+                let value = parseInt(targetInput.value);
+
+                if (action === 'increment' && value < 5) {
+                    value++;
+                } else if (action === 'decrement' && value > 1) {
+                    value--;
+                }
+                
+                targetInput.value = value;
+                calculateTotal();
+            });
+        });
+        
+        // 4. Lógica para coletar e serializar o pedido antes do envio
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const selectedSize = document.querySelector('input[name="acai_size"]:checked');
+            if (!selectedSize) return;
+
+            // Coleta a base
+            const order = {
+                base: {
+                    id: parseInt(selectedSize.value),
+                    price: parseFloat(selectedSize.dataset.price)
+                },
+                adicionais: []
+            };
+
+            // Coleta os adicionais selecionados
+            additionalCheckboxes.forEach(checkbox => {
+                if (checkbox.checked) {
+                    const id = checkbox.value;
+                    const qtyInput = document.getElementById(`qty_${id}`);
+                    
+                    order.adicionais.push({
+                        id: parseInt(id),
+                        quantidade: parseInt(qtyInput.value)
+                    });
+                }
+            });
+
+            // Serializa o objeto do pedido completo em JSON e coloca no campo escondido
+            // O backend precisará de uma lógica customizada para ler este JSON
+            document.getElementById('pedido_personalizado_input').value = JSON.stringify(order);
+
+            // Submete o formulário com o JSON do pedido completo.
+            // O `produto_id=1` na action URL é um placeholder. O backend deve usar o JSON.
+            form.submit();
+        });
+
+
+        // 5. Adicionar Listeners a todos os elementos
+        sizeRadios.forEach(radio => radio.addEventListener('change', calculateTotal));
+
+        additionalCheckboxes.forEach(checkbox => {
+            // Adiciona listener para gerenciar o estado do input de quantidade
+            checkbox.addEventListener('change', (e) => {
+                setupQuantityInputs(checkbox, e.target.checked);
+                calculateTotal();
+            });
+            // Inicializa todos os inputs de quantidade como desabilitados (pois começam desmarcados)
+            setupQuantityInputs(checkbox, false); 
+        });
+
+        // Event listener para permitir clicar no label (card) para marcar/desmarcar
+        document.querySelectorAll('.topping-card label').forEach(label => {
+            label.addEventListener('click', (e) => {
+                const checkbox = document.getElementById(label.getAttribute('for'));
+                if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+                    // Previne que o checkbox seja marcado/desmarcado duas vezes pelo evento 'click' no label
+                    // E permite que os botões de QTY funcionem sem disparar o checkbox
+                    checkbox.checked = !checkbox.checked;
+                    checkbox.dispatchEvent(new Event('change')); // Dispara o evento de mudança
+                }
+            });
+        });
+
+        // Inicializa o cálculo do total na primeira carga (deve considerar o 500ml como selecionado por padrão)
+        calculateTotal(); 
+
+        // =================================================================
+        // LÓGICA DO CHAT (MANTIDA)
+        // =================================================================
+        
+        document.getElementById('chat-button').addEventListener('click', () => {
+            document.getElementById('chat-window').classList.toggle('hidden');
+        });
+        
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const container = document.getElementById('messages-container');
+            const loading = document.getElementById('chat-loading');
+            const messageText = input.value.trim();
+
+            if (!messageText) return;
+
+            const userMessageDiv = document.createElement('div');
+            userMessageDiv.className = 'flex justify-end';
+            userMessageDiv.innerHTML = `<div class="bg-purple-300 p-2 rounded-lg max-w-[80%] text-sm shadow-sm">${messageText}</div>`;
+            container.appendChild(userMessageDiv);
+            container.scrollTop = container.scrollHeight;
+
+            input.value = '';
+            loading.classList.remove('hidden');
+
+            try {
+                const response = await fetch('{{ url_for("chat_atendente") }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: messageText })
+                });
+
+                const data = await response.json();
+                const replyText = data.resposta || "Desculpe, não consegui me conectar com a central. Tente mais tarde.";
+
+                const botMessageDiv = document.createElement('div');
+                botMessageDiv.className = 'flex justify-start';
+                botMessageDiv.innerHTML = `<div class="bg-gray-200 p-2 rounded-lg max-w-[80%] text-sm shadow-sm">${replyText}</div>`;
+                container.appendChild(botMessageDiv);
+                
+            } catch (error) {
+                console.error("Erro na comunicação com o chat:", error);
+                const errorMessageDiv = document.createElement('div');
+                errorMessageDiv.className = 'flex justify-start';
+                errorMessageDiv.innerHTML = `<div class="bg-red-200 p-2 rounded-lg max-w-[80%] text-sm shadow-sm">Erro: Não foi possível receber a resposta.</div>`;
+                container.appendChild(errorMessageDiv);
+            } finally {
+                loading.classList.add('hidden');
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+    </script>
+</body>
+</html>
